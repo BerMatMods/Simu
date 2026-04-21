@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agujero Negro del Amor</title>
+  <!-- Fuente gruesa y elegante -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <style>
+    /* Modal personalizado */
+    #modal-bienvenida {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: radial-gradient(ellipse at center, rgba(20,10,40,0.95), rgba(5,2,15,0.98));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.7s;
+    }
+    #modal-bienvenida.oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #modal-bienvenida .contenido {
+      background: linear-gradient(145deg, rgba(45,25,65,0.98), rgba(25,15,45,0.98));
+      border-radius: 24px;
+      box-shadow: 
+        0 0 60px rgba(255,100,180,0.4),
+        0 0 120px rgba(200,50,120,0.2),
+        inset 0 0 40px rgba(255,255,255,0.05);
+      padding: 3rem 2.5rem 2.5rem 2.5rem;
+      text-align: center;
+      color: #fff;
+      font-family: 'Bebas Neue', cursive, Arial, sans-serif;
+      font-size: 2.8rem;
+      max-width: 90vw;
+      border: 2px solid rgba(255,150,200,0.3);
+      backdrop-filter: blur(10px);
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    #modal-bienvenida button {
+      margin-top: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff4d8d, #c9204b, #ff6b9d);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 
+        0 4px 20px rgba(255,77,141,0.5),
+        0 0 40px rgba(255,100,150,0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    
+    #modal-bienvenida button::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    #modal-bienvenida button:hover {
+      transform: scale(1.05);
+      box-shadow: 
+        0 6px 30px rgba(255,77,141,0.7),
+        0 0 60px rgba(255,100,150,0.5);
+      background: linear-gradient(135deg, #ff6b9d, #e91e63, #ff4d8d);
+    }
+    
+    #modal-bienvenida button:hover::before {
+      left: 100%;
+    }
+    
+    #modal-bienvenida button:active {
+      transform: scale(0.98);
+    }
+    
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #0d1b2a, #000000);
+      font-family: 'Montserrat', sans-serif;
+    }
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+    }
+    
+    /* Efecto de brillo en el texto del modal */
+    #modal-bienvenida .contenido div {
+      text-shadow: 
+        0 0 20px rgba(255,100,180,0.8),
+        0 0 40px rgba(255,150,200,0.5);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+      from { text-shadow: 0 0 20px rgba(255,100,180,0.8), 0 0 40px rgba(255,150,200,0.5); }
+      to { text-shadow: 0 0 30px rgba(255,150,200,1), 0 0 60px rgba(255,200,220,0.8); }
+    }
+  </style>
+</head>
+<body>
+  <div id="modal-bienvenida">
+    <div class="contenido">
+      <div>Toke Aquí amor ❤</div>
+      <button id="btn-ingresar">✨ Entrar al Universo ✨</button>
+    </div>
+  </div>
+  <canvas id="galaxy-canvas"></canvas>
+  <audio id="musica" autoplay loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    // Modal y cambio de canción
+    window.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('modal-bienvenida');
+      const btn = document.getElementById('btn-ingresar');
+      const audio = document.getElementById('musica');
+      
+      // Permitir reproducir audio después de interacción del usuario
+      btn.addEventListener('click', async () => {
+        modal.classList.add('oculto');
+        setTimeout(() => { modal.style.display = 'none'; }, 700);
+        
+        try {
+          audio.pause();
+          audio.src = 'https://github.com/Baque2005/Organizador/raw/refs/heads/master/Emmanuel%20Cortes-%20Amor%20(Official%20Video).mp3';
+          audio.load();
+          await audio.play();
+        } catch(e) {
+          console.log('Reproducción automática bloqueada, esperar interacción');
+        }
+      });
+    });
+    
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // === ESCENA Y RENDER ===
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 3000);
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.getElementById('galaxy-canvas'),
+      antialias: true,
+      alpha: true
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 200;
+    controls.maxDistance = 2000;
+
+    // === AGUJERO NEGRO ===
+    const blackHole = new THREE.Mesh(
+      new THREE.SphereGeometry(30, 64, 64),
+      new THREE.MeshStandardMaterial({ 
+        color: 0x000000, 
+        metalness: 1, 
+        roughness: 1,
+        emissive: 0x110011,
+        emissiveIntensity: 0.1
+      })
+    );
+    scene.add(blackHole);
+
+    // Disco de acreción con mejor textura
+    const diskGeometry = new THREE.RingGeometry(40, 120, 256);
+    const diskCanvas = document.createElement("canvas");
+    diskCanvas.width = 1024;
+    diskCanvas.height = 1024;
+    const ctx = diskCanvas.getContext("2d");
+
+    // Fondo transparente para el disco
+    ctx.clearRect(0, 0, diskCanvas.width, diskCanvas.height);
+    
+    const gradient = ctx.createRadialGradient(512, 512, 100, 512, 512, 500);
+    gradient.addColorStop(0, "rgba(255,255,255,0.95)");
+    gradient.addColorStop(0.2, "rgba(255,220,150,0.95)");
+    gradient.addColorStop(0.4, "rgba(255,150,50,0.9)");
+    gradient.addColorStop(0.7, "rgba(255,80,30,0.7)");
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(512, 512, 500, 0, Math.PI * 2);
+    ctx.fill();
+
+    const diskTexture = new THREE.CanvasTexture(diskCanvas);
+    diskTexture.minFilter = THREE.LinearFilter;
+    const accretionDisk = new THREE.Mesh(
+      diskGeometry,
+      new THREE.MeshBasicMaterial({ 
+        map: diskTexture, 
+        side: THREE.DoubleSide, 
+        transparent: true,
+        opacity: 0.95
+      })
+    );
+    accretionDisk.rotation.x = Math.PI / 2;
+    scene.add(accretionDisk);
+
+    // === ❤️ CORAZÓN DE PARTÍCULAS EN EL NÚCLEO ===
+    function createHeartParticles(count = 800) {
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      
+      const color1 = new THREE.Color(0xff4d8d);
+      const color2 = new THREE.Color(0xff1493);
+      const color3 = new THREE.Color(0xffffff);
+      
+      for (let i = 0; i < count; i++) {
+        // Parámetros para forma de corazón 3D
+        const t = Math.random() * Math.PI * 2;
+        const u = Math.random() * Math.PI;
+        const spread = 8 + Math.random() * 15;
+        
+        // Ecuación paramétrica del corazón
+        const x = 16 * Math.pow(Math.sin(t), 3) * Math.cos(u) * spread * 0.3;
+        const y = (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * Math.sin(u) * spread * 0.25;
+        const z = Math.sin(u) * spread * 0.5 + (Math.random() - 0.5) * 3;
+        
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        
+        // Colores románticos con variación
+        const colorMix = Math.random();
+        let color;
+        if (colorMix < 0.5) color = color1;
+        else if (colorMix < 0.85) color = color2;
+        else color = color3;
+        
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+        
+        // Tamaños variados para profundidad
+        sizes[i] = 1.5 + Math.random() * 3;
+      }
+      
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+      
+      const material = new THREE.PointsMaterial({
+        size: 2.5,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+      });
+      
+      return new THREE.Points(geometry, material);
+    }
+
+    const heartParticles = createHeartParticles(1000);
+    scene.add(heartParticles);
+
+    // Aura brillante alrededor del corazón
+    const heartGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(25, 32, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xff4d8d,
+        transparent: true,
+        opacity: 0.15,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(heartGlow);
+
+    // === FRASES ROMÁNTICAS EN ÓRBITA (SIN FONDO NEGRO) ===
+    const galaxyGroup = new THREE.Group();
+    scene.add(galaxyGroup);
+
+    const phrases = [
+      "Te amo ❤️",
+      "Eres mía ✨",
+      "Solo tú 💫",
+      "Mi vida 🌹",
+      "Mi amor 💕",
+      "Siempre tú 💍",
+      "Contigo ♾️",
+      "Eres todo 🌟",
+      "Mi cielo 🌌",
+      "Mi reina 👑",
+      "Te quiero 💖",
+      "Mi corazón 💞",
+      "Eres luz ☀️",
+      "Mi ángel 👼",
+      "Por siempre 🔥"
+    ];
+
+    function createTextTexture(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+      
+      // 🔥 IMPORTANTE: Mantener fondo transparente
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Efecto de brillo/glow
+      ctx.shadowColor = "rgba(255, 100, 180, 0.9)";
+      ctx.shadowBlur = 35;
+
+      // Gradiente para el texto
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      gradient.addColorStop(0, "#ff6b9d");
+      gradient.addColorStop(0.3, "#ffffff");
+      gradient.addColorStop(0.5, "#ffd6e8");
+      gradient.addColorStop(0.7, "#ffffff");
+      gradient.addColorStop(1, "#ff6b9d");
+
+      // 🔥 Fuente gruesa y negrita
+      ctx.font = "800 110px 'Montserrat', 'Bebas Neue', Arial, sans-serif";
+      ctx.fillStyle = gradient;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Borde sutil para mejor visibilidad
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      return texture;
+    }
+
+    const phraseCount = 100;
+    const arms = 6;
+    const radius = 500;
+
+    for (let i = 0; i < phraseCount; i++) {
+      const phraseIndex = i % phrases.length;
+      const textTexture = createTextTexture(phrases[phraseIndex]);
+      const material = new THREE.SpriteMaterial({ 
+        map: textTexture, 
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending
+      });
+      const sprite = new THREE.Sprite(material);
+
+      const angle = (i % (phraseCount / arms)) * (Math.PI * 2 / (phraseCount / arms));
+      const armAngle = Math.floor(i / (phraseCount / arms)) * (Math.PI * 2 / arms);
+      const distance = Math.pow(i / phraseCount, 0.9) * radius;
+
+      sprite.position.set(
+        Math.cos(angle + armAngle) * distance,
+        (Math.random() - 0.5) * 100,
+        Math.sin(angle + armAngle) * distance
+      );
+      sprite.scale.set(70, 14, 1);
+      galaxyGroup.add(sprite);
+    }
+
+    // === ESTRELLAS ===
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 8000;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 10000;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 10000;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 10000;
+      
+      // Estrellas con tonos románticos
+      const colorChoice = Math.random();
+      if (colorChoice < 0.7) {
+        // Blanco/azul
+        starColors[i * 3] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 1] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 2] = 1;
+      } else if (colorChoice < 0.9) {
+        // Rosa suave
+        starColors[i * 3] = 1;
+        starColors[i * 3 + 1] = 0.6 + Math.random() * 0.3;
+        starColors[i * 3 + 2] = 0.8 + Math.random() * 0.2;
+      } else {
+        // Dorado
+        starColors[i * 3] = 1;
+        starColors[i * 3 + 1] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 2] = 0.5 + Math.random() * 0.3;
+      }
+    }
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    
+    const starMaterial = new THREE.PointsMaterial({ 
+      size: 1.5,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending
+    });
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+    // === PLANETAS ===
+    function createPlanet(textureURL, size, position) {
+      return new Promise((resolve) => {
+        new THREE.TextureLoader().load(textureURL, (texture) => {
+          const planet = new THREE.Mesh(
+            new THREE.SphereGeometry(size, 64, 64),
+            new THREE.MeshStandardMaterial({ 
+              map: texture,
+              metalness: 0.1,
+              roughness: 0.8
+            })
+          );
+          planet.position.set(...position);
+          scene.add(planet);
+          resolve(planet);
+        });
+      });
+    }
+
+    createPlanet("https://threejs.org/examples/textures/planets/mars_1k_color.jpg", 80, [600, 200, -500]);
+    createPlanet("https://threejs.org/examples/textures/planets/jupiter2_1k.jpg", 150, [-900, -300, 700]);
+
+    // === LUCES ===
+    const ambientLight = new THREE.AmbientLight(0x665577, 0.8);
+    scene.add(ambientLight);
+    
+    const heartLight = new THREE.PointLight(0xff4d8d, 2, 200);
+    heartLight.position.set(0, 0, 0);
+    scene.add(heartLight);
+
+    // === ANIMACIÓN ===
+    const clock = new THREE.Clock();
+    
+    function animate() {
+      const elapsed = clock.getElapsedTime();
+      
+      // Rotación suave de la galaxia
+      galaxyGroup.rotation.y = elapsed * 0.012;
+      
+      // Disco de acreción girando
+      accretionDisk.rotation.z += 0.0025;
+      
+      // ❤️ Animación del corazón de partículas
+      const heartPositions = heartParticles.geometry.attributes.position;
+      const originalPositions = heartPositions.array;
+      
+      for (let i = 0; i < heartPositions.count; i++) {
+        const idx = i * 3;
+        // Pulsación suave del corazón
+        const pulse = 1 + Math.sin(elapsed * 3 + i * 0.1) * 0.03;
+        heartPositions.setX(idx/3, originalPositions[idx] * pulse);
+        heartPositions.setY(idx/3, originalPositions[idx+1] * pulse);
+        heartPositions.setZ(idx/3, originalPositions[idx+2] * pulse);
+      }
+      heartPositions.needsUpdate = true;
+      
+      // Glow del corazón
+      const glowScale = 1 + Math.sin(elapsed * 2) * 0.15;
+      heartGlow.scale.set(glowScale, glowScale, glowScale);
+      heartGlow.material.opacity = 0.12 + Math.sin(elapsed * 2.5) * 0.05;
+      
+      // Luz del corazón parpadeante
+      heartLight.intensity = 1.8 + Math.sin(elapsed * 4) * 0.4;
+
+      // Efecto de pulso y brillo en frases
+      galaxyGroup.children.forEach((sprite, i) => {
+        const scale = 70 + Math.sin(elapsed * 2.5 + i * 0.5) * 10;
+        const opacity = 0.85 + Math.sin(elapsed * 3 + i * 0.3) * 0.15;
+        sprite.scale.set(scale, 15, 1);
+        sprite.material.opacity = opacity;
+      });
+
+      // Estrellas parpadeantes
+      stars.material.size = 1.3 + Math.sin(elapsed * 0.5) * 0.3;
+
+      renderer.render(scene, camera);
+      controls.update();
+      requestAnimationFrame(animate);
+    }
+
+    // Posición inicial de cámara
+    camera.position.set(0, 200, 800);
+    camera.lookAt(0, 0, 0);
+    
+    // Ajuste responsivo
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    animate();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agujero Negro del Amor</title>
+  <!-- Fuente gruesa y elegante -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <style>
+    /* Modal personalizado */
+    #modal-bienvenida {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: radial-gradient(ellipse at center, rgba(20,10,40,0.95), rgba(5,2,15,0.98));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.7s;
+    }
+    #modal-bienvenida.oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #modal-bienvenida .contenido {
+      background: linear-gradient(145deg, rgba(45,25,65,0.98), rgba(25,15,45,0.98));
+      border-radius: 24px;
+      box-shadow: 
+        0 0 60px rgba(255,100,180,0.4),
+        0 0 120px rgba(200,50,120,0.2),
+        inset 0 0 40px rgba(255,255,255,0.05);
+      padding: 3rem 2.5rem 2.5rem 2.5rem;
+      text-align: center;
+      color: #fff;
+      font-family: 'Bebas Neue', cursive, Arial, sans-serif;
+      font-size: 2.8rem;
+      max-width: 90vw;
+      border: 2px solid rgba(255,150,200,0.3);
+      backdrop-filter: blur(10px);
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    #modal-bienvenida button {
+      margin-top: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff4d8d, #c9204b, #ff6b9d);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 
+        0 4px 20px rgba(255,77,141,0.5),
+        0 0 40px rgba(255,100,150,0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    
+    #modal-bienvenida button::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    #modal-bienvenida button:hover {
+      transform: scale(1.05);
+      box-shadow: 
+        0 6px 30px rgba(255,77,141,0.7),
+        0 0 60px rgba(255,100,150,0.5);
+      background: linear-gradient(135deg, #ff6b9d, #e91e63, #ff4d8d);
+    }
+    
+    #modal-bienvenida button:hover::before {
+      left: 100%;
+    }
+    
+    #modal-bienvenida button:active {
+      transform: scale(0.98);
+    }
+    
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #0d1b2a, #000000);
+      font-family: 'Montserrat', sans-serif;
+    }
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+    }
+    
+    /* Efecto de brillo en el texto del modal */
+    #modal-bienvenida .contenido div {
+      text-shadow: 
+        0 0 20px rgba(255,100,180,0.8),
+        0 0 40px rgba(255,150,200,0.5);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+      from { text-shadow: 0 0 20px rgba(255,100,180,0.8), 0 0 40px rgba(255,150,200,0.5); }
+      to { text-shadow: 0 0 30px rgba(255,150,200,1), 0 0 60px rgba(255,200,220,0.8); }
+    }
+  </style>
+</head>
+<body>
+  <div id="modal-bienvenida">
+    <div class="contenido">
+      <div>Toke Aquí amor ❤</div>
+      <button id="btn-ingresar">✨ Entrar al Universo ✨</button>
+    </div>
+  </div>
+  <canvas id="galaxy-canvas"></canvas>
+  <audio id="musica" autoplay loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    // Modal y cambio de canción
+    window.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('modal-bienvenida');
+      const btn = document.getElementById('btn-ingresar');
+      const audio = document.getElementById('musica');
+      
+      // Permitir reproducir audio después de interacción del usuario
+      btn.addEventListener('click', async () => {
+        modal.classList.add('oculto');
+        setTimeout(() => { modal.style.display = 'none'; }, 700);
+        
+        try {
+          audio.pause();
+          audio.src = 'https://github.com/Baque2005/Organizador/raw/refs/heads/master/Emmanuel%20Cortes-%20Amor%20(Official%20Video).mp3';
+          audio.load();
+          await audio.play();
+        } catch(e) {
+          console.log('Reproducción automática bloqueada, esperar interacción');
+        }
+      });
+    });
+    
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // === ESCENA Y RENDER ===
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 3000);
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.getElementById('galaxy-canvas'),
+      antialias: true,
+      alpha: true
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 200;
+    controls.maxDistance = 2000;
+
+    // === AGUJERO NEGRO ===
+    const blackHole = new THREE.Mesh(
+      new THREE.SphereGeometry(30, 64, 64),
+      new THREE.MeshStandardMaterial({ 
+        color: 0x000000, 
+        metalness: 1, 
+        roughness: 1,
+        emissive: 0x110011,
+        emissiveIntensity: 0.1
+      })
+    );
+    scene.add(blackHole);
+
+    // Disco de acreción con mejor textura
+    const diskGeometry = new THREE.RingGeometry(40, 120, 256);
+    const diskCanvas = document.createElement("canvas");
+    diskCanvas.width = 1024;
+    diskCanvas.height = 1024;
+    const ctx = diskCanvas.getContext("2d");
+
+    // Fondo transparente para el disco
+    ctx.clearRect(0, 0, diskCanvas.width, diskCanvas.height);
+    
+    const gradient = ctx.createRadialGradient(512, 512, 100, 512, 512, 500);
+    gradient.addColorStop(0, "rgba(255,255,255,0.95)");
+    gradient.addColorStop(0.2, "rgba(255,220,150,0.95)");
+    gradient.addColorStop(0.4, "rgba(255,150,50,0.9)");
+    gradient.addColorStop(0.7, "rgba(255,80,30,0.7)");
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(512, 512, 500, 0, Math.PI * 2);
+    ctx.fill();
+
+    const diskTexture = new THREE.CanvasTexture(diskCanvas);
+    diskTexture.minFilter = THREE.LinearFilter;
+    const accretionDisk = new THREE.Mesh(
+      diskGeometry,
+      new THREE.MeshBasicMaterial({ 
+        map: diskTexture, 
+        side: THREE.DoubleSide, 
+        transparent: true,
+        opacity: 0.95
+      })
+    );
+    accretionDisk.rotation.x = Math.PI / 2;
+    scene.add(accretionDisk);
+
+    // === ❤️ CORAZÓN DE PARTÍCULAS EN EL NÚCLEO ===
+    function createHeartParticles(count = 800) {
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      
+      const color1 = new THREE.Color(0xff4d8d);
+      const color2 = new THREE.Color(0xff1493);
+      const color3 = new THREE.Color(0xffffff);
+      
+      for (let i = 0; i < count; i++) {
+        // Parámetros para forma de corazón 3D
+        const t = Math.random() * Math.PI * 2;
+        const u = Math.random() * Math.PI;
+        const spread = 8 + Math.random() * 15;
+        
+        // Ecuación paramétrica del corazón
+        const x = 16 * Math.pow(Math.sin(t), 3) * Math.cos(u) * spread * 0.3;
+        const y = (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * Math.sin(u) * spread * 0.25;
+        const z = Math.sin(u) * spread * 0.5 + (Math.random() - 0.5) * 3;
+        
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        
+        // Colores románticos con variación
+        const colorMix = Math.random();
+        let color;
+        if (colorMix < 0.5) color = color1;
+        else if (colorMix < 0.85) color = color2;
+        else color = color3;
+        
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+        
+        // Tamaños variados para profundidad
+        sizes[i] = 1.5 + Math.random() * 3;
+      }
+      
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+      
+      const material = new THREE.PointsMaterial({
+        size: 2.5,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+      });
+      
+      return new THREE.Points(geometry, material);
+    }
+
+    const heartParticles = createHeartParticles(1000);
+    scene.add(heartParticles);
+
+    // Aura brillante alrededor del corazón
+    const heartGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(25, 32, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xff4d8d,
+        transparent: true,
+        opacity: 0.15,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(heartGlow);
+
+    // === FRASES ROMÁNTICAS EN ÓRBITA (SIN FONDO NEGRO) ===
+    const galaxyGroup = new THREE.Group();
+    scene.add(galaxyGroup);
+
+    const phrases = [
+      "Te amo ❤️",
+      "Eres mía ✨",
+      "Solo tú 💫",
+      "Mi vida 🌹",
+      "Mi amor 💕",
+      "Siempre tú 💍",
+      "Contigo ♾️",
+      "Eres todo 🌟",
+      "Mi cielo 🌌",
+      "Mi reina 👑",
+      "Te quiero 💖",
+      "Mi corazón 💞",
+      "Eres luz ☀️",
+      "Mi ángel 👼",
+      "Por siempre 🔥"
+    ];
+
+    function createTextTexture(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+      
+      // 🔥 IMPORTANTE: Mantener fondo transparente
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Efecto de brillo/glow
+      ctx.shadowColor = "rgba(255, 100, 180, 0.9)";
+      ctx.shadowBlur = 35;
+
+      // Gradiente para el texto
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      gradient.addColorStop(0, "#ff6b9d");
+      gradient.addColorStop(0.3, "#ffffff");
+      gradient.addColorStop(0.5, "#ffd6e8");
+      gradient.addColorStop(0.7, "#ffffff");
+      gradient.addColorStop(1, "#ff6b9d");
+
+      // 🔥 Fuente gruesa y negrita
+      ctx.font = "800 110px 'Montserrat', 'Bebas Neue', Arial, sans-serif";
+      ctx.fillStyle = gradient;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Borde sutil para mejor visibilidad
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      return texture;
+    }
+
+    const phraseCount = 100;
+    const arms = 6;
+    const radius = 500;
+
+    for (let i = 0; i < phraseCount; i++) {
+      const phraseIndex = i % phrases.length;
+      const textTexture = createTextTexture(phrases[phraseIndex]);
+      const material = new THREE.SpriteMaterial({ 
+        map: textTexture, 
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending
+      });
+      const sprite = new THREE.Sprite(material);
+
+      const angle = (i % (phraseCount / arms)) * (Math.PI * 2 / (phraseCount / arms));
+      const armAngle = Math.floor(i / (phraseCount / arms)) * (Math.PI * 2 / arms);
+      const distance = Math.pow(i / phraseCount, 0.9) * radius;
+
+      sprite.position.set(
+        Math.cos(angle + armAngle) * distance,
+        (Math.random() - 0.5) * 100,
+        Math.sin(angle + armAngle) * distance
+      );
+      sprite.scale.set(70, 14, 1);
+      galaxyGroup.add(sprite);
+    }
+
+    // === ESTRELLAS ===
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 8000;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 10000;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 10000;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 10000;
+      
+      // Estrellas con tonos románticos
+      const colorChoice = Math.random();
+      if (colorChoice < 0.7) {
+        // Blanco/azul
+        starColors[i * 3] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 1] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 2] = 1;
+      } else if (colorChoice < 0.9) {
+        // Rosa suave
+        starColors[i * 3] = 1;
+        starColors[i * 3 + 1] = 0.6 + Math.random() * 0.3;
+        starColors[i * 3 + 2] = 0.8 + Math.random() * 0.2;
+      } else {
+        // Dorado
+        starColors[i * 3] = 1;
+        starColors[i * 3 + 1] = 0.9 + Math.random() * 0.1;
+        starColors[i * 3 + 2] = 0.5 + Math.random() * 0.3;
+      }
+    }
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    
+    const starMaterial = new THREE.PointsMaterial({ 
+      size: 1.5,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending
+    });
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+    // === PLANETAS ===
+    function createPlanet(textureURL, size, position) {
+      return new Promise((resolve) => {
+        new THREE.TextureLoader().load(textureURL, (texture) => {
+          const planet = new THREE.Mesh(
+            new THREE.SphereGeometry(size, 64, 64),
+            new THREE.MeshStandardMaterial({ 
+              map: texture,
+              metalness: 0.1,
+              roughness: 0.8
+            })
+          );
+          planet.position.set(...position);
+          scene.add(planet);
+          resolve(planet);
+        });
+      });
+    }
+
+    createPlanet("https://threejs.org/examples/textures/planets/mars_1k_color.jpg", 80, [600, 200, -500]);
+    createPlanet("https://threejs.org/examples/textures/planets/jupiter2_1k.jpg", 150, [-900, -300, 700]);
+
+    // === LUCES ===
+    const ambientLight = new THREE.AmbientLight(0x665577, 0.8);
+    scene.add(ambientLight);
+    
+    const heartLight = new THREE.PointLight(0xff4d8d, 2, 200);
+    heartLight.position.set(0, 0, 0);
+    scene.add(heartLight);
+
+    // === ANIMACIÓN ===
+    const clock = new THREE.Clock();
+    
+    function animate() {
+      const elapsed = clock.getElapsedTime();
+      
+      // Rotación suave de la galaxia
+      galaxyGroup.rotation.y = elapsed * 0.012;
+      
+      // Disco de acreción girando
+      accretionDisk.rotation.z += 0.0025;
+      
+      // ❤️ Animación del corazón de partículas
+      const heartPositions = heartParticles.geometry.attributes.position;
+      const originalPositions = heartPositions.array;
+      
+      for (let i = 0; i < heartPositions.count; i++) {
+        const idx = i * 3;
+        // Pulsación suave del corazón
+        const pulse = 1 + Math.sin(elapsed * 3 + i * 0.1) * 0.03;
+        heartPositions.setX(idx/3, originalPositions[idx] * pulse);
+        heartPositions.setY(idx/3, originalPositions[idx+1] * pulse);
+        heartPositions.setZ(idx/3, originalPositions[idx+2] * pulse);
+      }
+      heartPositions.needsUpdate = true;
+      
+      // Glow del corazón
+      const glowScale = 1 + Math.sin(elapsed * 2) * 0.15;
+      heartGlow.scale.set(glowScale, glowScale, glowScale);
+      heartGlow.material.opacity = 0.12 + Math.sin(elapsed * 2.5) * 0.05;
+      
+      // Luz del corazón parpadeante
+      heartLight.intensity = 1.8 + Math.sin(elapsed * 4) * 0.4;
+
+      // Efecto de pulso y brillo en frases
+      galaxyGroup.children.forEach((sprite, i) => {
+        const scale = 70 + Math.sin(elapsed * 2.5 + i * 0.5) * 10;
+        const opacity = 0.85 + Math.sin(elapsed * 3 + i * 0.3) * 0.15;
+        sprite.scale.set(scale, 15, 1);
+        sprite.material.opacity = opacity;
+      });
+
+      // Estrellas parpadeantes
+      stars.material.size = 1.3 + Math.sin(elapsed * 0.5) * 0.3;
+
+      renderer.render(scene, camera);
+      controls.update();
+      requestAnimationFrame(animate);
+    }
+
+    // Posición inicial de cámara
+    camera.position.set(0, 200, 800);
+    camera.lookAt(0, 0, 0);
+    
+    // Ajuste responsivo
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    animate();
+  </script>
+</body>
+</html>
